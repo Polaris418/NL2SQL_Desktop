@@ -1,0 +1,11 @@
+{
+  "enabled": false,
+  "provider": "custom",
+  "api_key": "",
+  "api_base": "",
+  "model": "",
+  "temperature": 0.7,
+  "max_tokens": 4000,
+  "thinking_enabled": false,
+  "system_prompt": ""
+}
