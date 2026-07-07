@@ -51,6 +51,9 @@ export const resolveApiBaseUrl = (): string => {
   }
   if (typeof window !== 'undefined') {
     const { origin, hostname } = window.location;
+    if (hostname === 'tauri.localhost') {
+      return 'http://127.0.0.1:8765';
+    }
     if (hostname !== 'localhost' && hostname !== '127.0.0.1') {
       return origin;
     }
@@ -67,6 +70,8 @@ const apiClient = axios.create({
   },
   timeout: 30000,
 });
+
+const asArray = <T = any>(value: unknown): T[] => (Array.isArray(value) ? value : []);
 
 const toIsoString = (value: unknown, fallback = new Date().toISOString()): string => {
   if (!value) {
@@ -534,7 +539,7 @@ apiClient.interceptors.response.use(
 export const connectionsApi = {
   list: async (): Promise<Connection[]> => {
     const response = await apiClient.get<Connection[]>('/api/connections');
-    return response.data.map((connection: any) => ({
+    return asArray(response.data).map((connection: any) => ({
       ...connection,
       ...normalizeConnectionRAGStatus(connection),
     }));
@@ -650,7 +655,7 @@ export const historyApi = {
     connection_id?: string;
   }): Promise<QueryHistoryItem[]> => {
     const response = await apiClient.get<QueryHistoryItem[]>('/api/history', { params });
-    return response.data.map(normalizeHistoryItem);
+    return asArray(response.data).map(normalizeHistoryItem);
   },
 
   get: async (id: string): Promise<QueryHistoryDetail> => {
@@ -781,7 +786,7 @@ export interface PromptUpdateRequest {
 export const promptsApi = {
   list: async (): Promise<PromptTemplate[]> => {
     const response = await apiClient.get<PromptTemplate[]>('/api/prompts');
-    return response.data;
+    return asArray<PromptTemplate>(response.data);
   },
 
   get: async (name: string): Promise<PromptTemplate> => {
@@ -937,7 +942,7 @@ export const assistantApi = {
 
   getKnowledge: async (): Promise<any[]> => {
     const response = await apiClient.get('/api/assistant/knowledge');
-    return response.data;
+    return asArray(response.data);
   },
 
   getKnowledgeItem: async (id: string): Promise<any> => {
@@ -1000,7 +1005,7 @@ export const documentsApi = {
 
   list: async (): Promise<any[]> => {
     const response = await apiClient.get('/api/documents/list');
-    return response.data;
+    return asArray(response.data);
   },
 
   get: async (documentId: string): Promise<any> => {

@@ -7,6 +7,12 @@ use std::thread;
 use std::time::Duration;
 use tauri::Manager;
 
+#[cfg(windows)]
+use std::os::windows::process::CommandExt;
+
+#[cfg(windows)]
+const CREATE_NO_WINDOW: u32 = 0x08000000;
+
 struct BackendState {
     child: Mutex<Option<Child>>,
 }
@@ -84,7 +90,8 @@ fn start_backend(app_handle: &tauri::AppHandle, state: &BackendState) -> Result<
         .append(true)
         .open(data_dir.join("backend.stderr.log"))
         .map_err(|err| format!("failed to open backend stderr log: {err}"))?;
-    let child = Command::new(python)
+    let mut command = Command::new(python);
+    command
         .args([
             "-m",
             "uvicorn",
@@ -103,7 +110,12 @@ fn start_backend(app_handle: &tauri::AppHandle, state: &BackendState) -> Result<
         .env("DOCUMENT_CHROMA_PERSIST_DIRECTORY", data_dir.join("chroma_documents").display().to_string())
         .env("DOCUMENT_METADATA_DIRECTORY", data_dir.join("documents").display().to_string())
         .stdout(Stdio::from(stdout))
-        .stderr(Stdio::from(stderr))
+        .stderr(Stdio::from(stderr));
+
+    #[cfg(windows)]
+    command.creation_flags(CREATE_NO_WINDOW);
+
+    let child = command
         .spawn()
         .map_err(|err| format!("failed to start Python backend: {err}"))?;
 
