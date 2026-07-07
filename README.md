@@ -1,36 +1,74 @@
 # NL2SQL Desktop
 
-> 桌面端自然语言转 SQL 工具。连接本地或云端数据库，配置自己的 LLM / Embedding Provider，用中文问题生成 SQL、查看执行结果、观察 RAG 检索过程。
+> 一款桌面端自然语言转 SQL 工具。连接本地或云端数据库，配置自己的 LLM / Embedding Provider，用中文问题生成 SQL、查看执行结果，并观察 RAG 检索与上下文构建过程。
 
 [![Tauri](https://img.shields.io/badge/Tauri-2.x-24C8DB?logo=tauri&logoColor=white)](https://tauri.app/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=111)](https://react.dev/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Windows](https://img.shields.io/badge/Windows-x64-0078D4?logo=windows&logoColor=white)](https://github.com/Polaris418/NL2SQL_Desktop/releases)
 
+![SQL 工作台](docs/assets/screenshots/workbench-templates.png)
+
 ## 下载
 
-推荐安装包：
+推荐下载 EXE 安装包：
 
-- [下载 NL2SQL Desktop 0.1.1 安装程序](https://github.com/Polaris418/NL2SQL_Desktop/releases/download/v0.1.1/NL2SQL.Desktop_0.1.1_x64-setup.exe)
+- [NL2SQL.Desktop_0.1.1_x64-setup.exe](https://github.com/Polaris418/NL2SQL_Desktop/releases/download/v0.1.1/NL2SQL.Desktop_0.1.1_x64-setup.exe)
 - [查看全部 Release](https://github.com/Polaris418/NL2SQL_Desktop/releases)
 
-> 当前安装包面向 Windows x64。首次启动会在本机拉起内置 Python 后端，应用数据默认写入 `%APPDATA%\com.nl2sql.desktop`。
+当前安装包面向 Windows x64。安装后直接启动桌面应用，Tauri 会自动拉起内置 Python 后端，不需要你手动开命令行服务。
 
-![NL2SQL Desktop overview](docs/assets/desktop-overview.svg)
+## 核心功能
 
-## 能做什么
+- **自然语言转 SQL**：输入中文问题，自动生成 SQL、执行并展示结果。
+- **多数据库连接**：支持 MySQL / MariaDB、PostgreSQL、SQLite。
+- **Schema RAG**：根据表名、字段、注释、关系检索最相关上下文，提升中文字段理解能力。
+- **模型自由配置**：支持本地或云端 LLM Provider、OpenAI-compatible Base URL、自定义模型名和 API Key。
+- **Embedding Provider 配置**：支持外接 embedding API，用于 Schema RAG 和知识库检索。
+- **过程可视化**：展示问题改写、Schema 检索、SQL 生成、错误修复、执行结果。
+- **知识库与助手**：内置 AI 助手、结构化知识库和文档知识库。
 
-- 用自然语言提问，自动生成 SQL 并执行。
-- 连接 MySQL / MariaDB、PostgreSQL、SQLite。
-- 针对中文表名、中文字段注释、中文业务问题做 Schema RAG 检索增强。
-- 自由配置 LLM Provider、Embedding Provider、Base URL、模型名和 API Key。
-- 查看查询过程：问题改写、Schema 检索、SQL 生成、错误修复、执行结果。
-- 管理 Prompt 模板、知识库、查询历史、分析报表和 RAG 索引状态。
-- 桌面端内置本地 FastAPI 后端，不需要手动开命令行服务。
+## 界面预览
 
-## 产品流程
+### SQL 工作台
 
-![NL2SQL workflow](docs/assets/query-workflow.svg)
+根据当前数据库自动生成问题模板，也可以直接输入自然语言问题。
+
+![SQL 工作台问题模板](docs/assets/screenshots/workbench-templates.png)
+
+生成 SQL 后可查看 SQL 草稿、结果表格、分页和导出。
+
+![SQL 工作台查询结果](docs/assets/screenshots/workbench-result.png)
+
+### 数据库连接
+
+管理本地或云端数据库连接，测试连通性，同步 Schema。
+
+![数据库连接](docs/assets/screenshots/connections.png)
+
+### RAG 索引
+
+查看当前连接的索引状态、健康状态、表数量、向量数量和构建流水线。
+
+![RAG 索引](docs/assets/screenshots/rag-index.png)
+
+### 模型设置
+
+配置本地或云端 LLM Provider，支持主用模型和备用模型。
+
+![模型设置](docs/assets/screenshots/llm-settings.png)
+
+### Embedding 设置
+
+配置 Schema RAG 和知识库使用的向量化 Provider。切换 Embedding 后建议重建 RAG 索引。
+
+![Embedding 设置](docs/assets/screenshots/embedding-settings.png)
+
+### 知识库
+
+管理结构化知识和文档知识库，供 AI 助手和检索增强使用。
+
+![知识库](docs/assets/screenshots/knowledge-base.png)
 
 ## 快速上手
 
@@ -42,106 +80,87 @@
 
 如果 Windows SmartScreen 提示未知发布者，点击“更多信息”后继续运行。当前安装包还没有代码签名证书。
 
-### 2. 配置大模型
+### 2. 配置 LLM
 
-进入 `模型设置` 页面：
-
-1. 新建或编辑一个 LLM Profile。
-2. 填写 Provider、Base URL、模型名、API Key。
-3. 点击“测试连接”。
-4. 测试成功后保存，并设为主用模型。
-
-OpenAI-compatible 示例：
+进入 `模型` 页面，新增一个模型配置：
 
 ```text
-Provider: custom / openai-compatible
+配置名称: SiliconFlow / OpenAI / NVIDIA NIM / Ollama 等
+Provider: OpenAI-compatible 或对应 Provider
 Base URL: https://api.example.com/v1
-Model: your-chat-model
+模型名称: your-chat-model
 API Key: sk-...
 ```
+
+保存前建议点击“测试连接”。如果模型支持思考模式，页面会根据 Provider 能力显示相关开关。
 
 ### 3. 配置 Embedding
 
-进入 `Embedding 设置` 页面：
-
-1. 新建 Embedding Profile。
-2. 填写 Base URL、模型名、API Key。
-3. 点击“测试连接”。
-4. 保存并设为默认 Embedding。
-
-硅基流动 BAAI/bge-m3 示例：
+进入 `Embedding` 页面，新增向量化配置：
 
 ```text
-Provider: openai-compatible
+Provider: OpenAI-compatible
 Base URL: https://api.siliconflow.cn/v1
-Model: BAAI/bge-m3
+模型名称: BAAI/bge-m3
 API Key: sk-...
 ```
 
-不要把真实 API Key 写进仓库或截图。安装包不会内置你的密钥，配置会保存在本机应用数据目录。
+保存或切换 Embedding 后，建议到 `RAG` 页面重建索引，避免旧向量和新模型维度不一致。
 
 ### 4. 连接数据库
 
-进入 `数据库连接` 页面：
+进入 `连接` 页面：
 
 1. 选择数据库类型：MySQL / PostgreSQL / SQLite。
 2. 填写 host、port、database、username、password，或选择 SQLite 文件。
-3. 点击“测试连接”。
-4. 测试成功后点击“同步 Schema”。
-5. 到 `RAG` 页面检查索引状态，必要时手动重建索引。
+3. 点击测试连接。
+4. 测试成功后同步 Schema。
+5. 到 `RAG` 页面确认索引状态为 `ready / 已构建`。
 
 ### 5. 开始查询
 
-进入 `SQL 工作台` 页面，选择当前数据库连接，然后输入问题：
+进入 `查询` 页面，选择当前连接，然后输入问题：
 
 ```text
 查询 users 及其最近一次使用记录
 ```
 
-应用会展示：
+应用会返回：
 
 - 生成的 SQL。
-- 检索到的表和字段。
+- 查询结果表格。
+- RAG 检索与上下文摘要。
 - 查询过程步骤。
-- 执行结果表格。
 - 错误原因和修复建议。
 
-## 架构
-
-![NL2SQL architecture](docs/assets/architecture.svg)
+## 运行机制
 
 ```text
-NL2SQL Desktop
-├── apps/desktop
-│   ├── React + Vite renderer
-│   └── Tauri shell
-├── backend
-│   └── FastAPI local service
-└── user data
-    ├── metadata.sqlite3
-    ├── chroma/
-    ├── chroma_documents/
-    └── documents/
+Tauri 桌面窗口
+  -> React / Vite 前端
+  -> 127.0.0.1:8765 本地 FastAPI 后端
+  -> 数据库连接器 / LLM Provider / Embedding Provider / RAG 索引
 ```
 
-运行时：
+用户数据默认写入：
 
-- Tauri 负责窗口、安装包和启动本地后端。
-- React 负责桌面 UI。
-- FastAPI 后端监听 `127.0.0.1:8765`。
-- 元数据、RAG 索引、知识库文档写入用户目录，而不是安装目录。
+```text
+%APPDATA%\com.nl2sql.desktop
+```
+
+这里会保存元数据库、RAG 索引、文档知识库和后端日志。安装目录只放程序文件。
 
 ## 常见问题
 
-### 启动时还弹出命令行窗口？
+### 启动时弹出命令行窗口
 
-请确认安装的是 `v0.1.1` 或更高版本。`v0.1.0` 的后端子进程会显示控制台窗口，`v0.1.1` 已修复。
+请升级到 `v0.1.1` 或更高版本。`v0.1.0` 启动 Python 后端时会显示控制台窗口，`v0.1.1` 已修复。
 
-### 页面出现 `e.map is not a function`？
+### 页面出现 `e.map is not a function`
 
 请升级到 `v0.1.1` 或更高版本。旧版本在 Tauri 环境下会把 API 请求发到 `tauri.localhost`，导致页面拿到非数组响应后崩溃。
 
-### 连接数据库失败怎么办？
+### 连接数据库失败
 
 优先检查：
 
@@ -151,34 +170,29 @@ NL2SQL Desktop
 - 数据库是否允许本机连接。
 - MySQL / PostgreSQL 是否开启远程访问。
 - 防火墙是否拦截。
+- SQLite 文件路径是否存在且有读取权限。
 
-如果是 SQLite，请确认文件路径存在，并且当前用户有读取权限。
-
-### 日志在哪里？
-
-Windows 默认路径：
+### 日志位置
 
 ```text
 %APPDATA%\com.nl2sql.desktop\backend.stdout.log
 %APPDATA%\com.nl2sql.desktop\backend.stderr.log
 ```
 
-应用数据也在同一目录下，包括元数据库、RAG 索引和文档知识库。
+### 安装包为什么比较大
 
-### 安装包为什么比较大？
+为了做到安装后直接运行，当前安装包携带了 Python 后端和虚拟环境。后续可以继续优化成更小的运行时，或改成首次启动按需下载后端依赖。
 
-桌面端为了做到“安装后直接运行”，安装包会携带 Python 后端和虚拟环境。后续可以继续优化成更小的运行时或按需下载后端依赖。
-
-## 开发
+## 本地开发
 
 ### 环境要求
 
 - Node.js 20+
 - npm
+- Python 3.11+
 - Rust / Cargo
 - Microsoft WebView2 Runtime
 - Visual Studio Build Tools，包含 MSVC 和 Windows SDK
-- Python 3.11+
 
 ### 安装前端依赖
 
@@ -210,13 +224,13 @@ cd apps/desktop
 npm run tauri:build
 ```
 
-构建产物在：
+构建产物位于：
 
 ```text
 apps/desktop/src-tauri/target/release/bundle/
 ```
 
-## 发布检查清单
+## 发布检查
 
 发布前建议确认：
 
@@ -225,7 +239,7 @@ apps/desktop/src-tauri/target/release/bundle/
 - `npm run tauri:build` 能生成 NSIS / MSI。
 - 安装包中没有 `.env`、真实 API Key、本地数据库、Chroma 缓存。
 - 安装后启动不会弹出后端命令行窗口。
-- `SQL 工作台`、`连接`、`模型设置`、`Embedding 设置`、`RAG` 页面能正常打开。
+- `查询`、`连接`、`RAG`、`模型`、`Embedding`、`知识库` 页面能正常打开。
 
 ## 安全说明
 
